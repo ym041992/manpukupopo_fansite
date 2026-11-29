@@ -169,27 +169,51 @@ export type Database = {
         }
         Relationships: []
       }
+      timeline_event_types: {
+        Row: {
+          id: number
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          id?: never
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          id?: never
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       timeline_events: {
         Row: {
           description: string | null
           event_date: string
           id: number
           song_id: number | null
+          source_url: string | null
           title: string
+          type_id: number | null
         }
         Insert: {
           description?: string | null
           event_date: string
           id?: never
           song_id?: number | null
+          source_url?: string | null
           title: string
+          type_id?: number | null
         }
         Update: {
           description?: string | null
           event_date?: string
           id?: never
           song_id?: number | null
+          source_url?: string | null
           title?: string
+          type_id?: number | null
         }
         Relationships: [
           {
@@ -197,6 +221,13 @@ export type Database = {
             columns: ["song_id"]
             isOneToOne: false
             referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timeline_events_type_id_fkey"
+            columns: ["type_id"]
+            isOneToOne: false
+            referencedRelation: "timeline_event_types"
             referencedColumns: ["id"]
           },
         ]
