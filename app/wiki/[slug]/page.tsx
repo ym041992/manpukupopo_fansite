@@ -2,8 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import MarkdownView from "@/components/MarkdownView";
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -60,21 +59,8 @@ async function WikiArticle({ params, searchParams }: Props) {
 
             {revision ? (
                 <>
-                    <div className="prose mt-6 max-w-none">
-                        <ReactMarkdown
-                            remarkPlugins={[remarkGfm]}
-                            disallowedElements={["img", "h1"]}
-                            unwrapDisallowed
-                            components={{
-                                a: ({ href, children }) => (
-                                    <a href={href} target="_blank" rel="noopener noreferrer">
-                                        {children}
-                                    </a>
-                                ),
-                            }}
-                        >
-                            {revision.body}
-                        </ReactMarkdown>
+                    <div className="mt-6">
+                        <MarkdownView>{revision.body}</MarkdownView>
                     </div>
                     <p className="mt-8 text-xs text-gray-500">
                         最終更新：

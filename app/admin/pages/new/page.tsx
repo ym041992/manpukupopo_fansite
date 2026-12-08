@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createPage } from "@/app/admin/actions";
+import MarkdownEditor from "@/components/MarkdownEditor";
 
 type Props = {
     searchParams: Promise<{ error?: string }>;
@@ -78,16 +79,10 @@ async function NewPageForm({ searchParams }: Props) {
                 </div>
 
                 <div>
-                    <label htmlFor="body" className="block text-sm font-medium">
-                        本文
-                    </label>
-                    <textarea
-                        id="body"
-                        name="body"
-                        required
-                        rows={12}
-                        className="mt-1 w-full rounded border border-gray-300 p-2"
-                    />
+                    <span className="block text-sm font-medium">本文</span>
+                    <div className="mt-1">
+                        <MarkdownEditor defaultValue="" />
+                    </div>
                 </div>
 
                 <button

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import LoginButton from "@/components/LoginButton";
 import { proposeEdit } from "@/app/wiki/actions";
+import MarkdownEditor from "@/components/MarkdownEditor";
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -60,12 +61,7 @@ async function EditForm({ params, searchParams }: Props) {
 
             <form action={proposeEdit} className="mt-4">
                 <input type="hidden" name="slug" value={page.slug} />
-                <textarea
-                    name="body"
-                    rows={16}
-                    defaultValue={page.current_revision?.body ?? ""}
-                    className="w-full rounded border border-gray-300 p-3"
-                />
+                <MarkdownEditor defaultValue={page.current_revision?.body ?? ""} />
                 <button
                     type="submit"
                     className="mt-3 rounded bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700"
