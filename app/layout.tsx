@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
+import AuthStatus from "@/components/AuthStatus";
+import { Jost, Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { config } from "@fortawesome/fontawesome-svg-core";
+import "@fortawesome/fontawesome-svg-core/styles.css";
+config.autoAddCss = false;
 
-const geistSans = Geist({
-    variable: "--font-geist-sans",
+const jost = Jost({
+    variable: "--font-jost",
     subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-    variable: "--font-geist-mono",
+const notoSansJP = Noto_Sans_JP({
+    variable: "--font-noto-sans-jp",
     subsets: ["latin"],
+    preload: false,
 });
 
 export const metadata = {
@@ -26,14 +33,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html
             lang="ja"
-            className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+            className={`${jost.variable} ${notoSansJP.variable} h-full antialiased`}
         >
             <body className="min-h-full flex flex-col">
+                <Suspense fallback={null}>
+                    <AuthStatus place="top" />
+                </Suspense>
                 <Header />
                 {children}
-                <footer className="mt-12 border-t border-gray-200 p-4 text-center text-xs text-gray-500">
-                    このサイトは、ファンが作った非公式のファンサイトです。
-                </footer>
+                <Footer />
             </body>
         </html>
     );

@@ -1,27 +1,26 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-:root {
-    --background: #ffffff;
-    --foreground: #171717;
+@theme {
+    --color-mint: #bcefe8;
+    /* メイン：ナビ背景、バッジ、区切り線 */
+    --color-mint-deep: #5fa89d;
+    /* 濃いミント：線や飾り（文字には使わない） */
+    --color-mint-ink: #2f7f74;
+    /* リンクなど文字に使う濃いミント、フッター背景 */
+    --color-mint-pale: #e8faf7;
+    /* フッターの文字 */
+    --color-cream: #fde3b0;
+    /* クリーム：カードやアクセントの背景 */
+    --color-ink: #3a4150;
+    /* 本文の文字、枠線 */
 }
 
 @theme inline {
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --font-sans: var(--font-geist-sans);
-    --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --background: #0a0a0a;
-        --foreground: #ededed;
-    }
+    --font-sans: var(--font-jost), var(--font-noto-sans-jp), sans-serif;
 }
 
 body {
-    background: var(--background);
-    color: var(--foreground);
-    font-family: Arial, Helvetica, sans-serif;
+    background: #ffffff;
+    color: var(--color-ink);
 }
