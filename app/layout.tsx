@@ -33,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html
             lang="ja"
-            className={`${jost.variable} ${notoSansJP.variable} h-full antialiased`}
+            className={`${jost.variable} ${notoSansJP.variable} h-full antialiased scroll-pt-20`}
         >
             <body className="min-h-full flex flex-col">
                 <Suspense fallback={null}>

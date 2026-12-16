@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { FAN_EDITING_ENABLED } from "@/lib/features";
 import { formatTimestamp, youtubeUrl } from "@/lib/youtube";
 import MarkdownView from "@/components/MarkdownView";
+import TableOfContents from "@/components/TableOfContents";
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -20,7 +21,7 @@ async function WikiArticle({ params, searchParams }: Props) {
     const { data: page, error } = await supabase
         .from("wiki_pages")
         .select(
-            "slug, title, source_video_id, source_start_seconds, source_label, wiki_categories(name), current_revision:wiki_revisions!current_revision_id(body, created_at)"
+            "slug, title, summary, source_video_id, source_start_seconds, source_label, wiki_categories(name), current_revision:wiki_revisions!current_revision_id(body, created_at)"
         )
         .eq("slug", slug)
         .maybeSingle();
@@ -68,7 +69,11 @@ async function WikiArticle({ params, searchParams }: Props) {
                     </div>
                 )}
             </div>
-
+            {page.summary && (
+                <p className="mt-4 border-b border-mint pb-6 text-lg leading-relaxed">
+                    {page.summary}
+                </p>
+            )}
             {page.source_video_id && (
                 <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                     <a
@@ -91,6 +96,7 @@ async function WikiArticle({ params, searchParams }: Props) {
 
             {revision ? (
                 <>
+                    <TableOfContents markdown={revision.body} />
                     <div className="mt-6">
                         <MarkdownView>{revision.body}</MarkdownView>
                     </div>

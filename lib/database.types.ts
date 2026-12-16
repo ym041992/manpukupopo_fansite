@@ -270,6 +270,7 @@ export type Database = {
           source_label: string | null
           source_start_seconds: number | null
           source_video_id: string | null
+          summary: string | null
           title: string
         }
         ComputedFields: never
@@ -283,6 +284,7 @@ export type Database = {
           source_label?: string | null
           source_start_seconds?: number | null
           source_video_id?: string | null
+          summary?: string | null
           title: string
         }
         Update: {
@@ -295,6 +297,7 @@ export type Database = {
           source_label?: string | null
           source_start_seconds?: number | null
           source_video_id?: string | null
+          summary?: string | null
           title?: string
         }
         Relationships: [
