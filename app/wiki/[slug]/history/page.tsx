@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { restoreRevision } from "@/app/admin/actions";
+import { canUseEditing } from "@/lib/access";
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -14,6 +15,10 @@ async function History({ params }: Props) {
 
     const { slug } = await params;
     const supabase = await createClient();
+    // スイッチが切れているときは、管理者以外には、このページがないものとして扱う
+    if (!(await canUseEditing(supabase))) {
+        return <p className="mt-6">このページは公開されていません。</p>;
+    }
 
     const { data: page } = await supabase
         .from("wiki_pages")

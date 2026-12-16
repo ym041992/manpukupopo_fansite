@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { extractVideoId, extractStartSeconds, parseTimestamp } from "@/lib/youtube";
 
 // 管理者であることを確認する（違えばトップへ）
 async function requireAdmin() {
@@ -124,14 +125,52 @@ export async function createPage(formData: FormData) {
     const titleOk = title.length > 0 && title.length <= 100;
     const bodyOk = body.length > 0 && body.length <= 20000;
 
-    if (!slugOk || !titleOk || !bodyOk) {
+    // カテゴリ（空なら未分類）
+    const categoryRaw = String(formData.get("category_id") ?? "");
+    const categoryId = categoryRaw === "" ? null : Number(categoryRaw);
+    const categoryOk = categoryId === null || Number.isInteger(categoryId);
+
+    // 元配信（すべて任意）
+    const sourceUrl = String(formData.get("source_url") ?? "").trim();
+    const sourceTime = String(formData.get("source_time") ?? "").trim();
+    const sourceLabel = String(formData.get("source_label") ?? "").trim();
+    const labelOk = sourceLabel.length <= 100;
+
+    if (!slugOk || !titleOk || !bodyOk || !categoryOk || !labelOk) {
         redirect("/admin/pages/new?error=invalid");
+    }
+
+    let videoId: string | null = null;
+    let startSeconds: number | null = null;
+
+    if (sourceUrl !== "") {
+        videoId = extractVideoId(sourceUrl);
+        if (!videoId) {
+            redirect("/admin/pages/new?error=source");
+        }
+        startSeconds = extractStartSeconds(sourceUrl);
+    }
+
+    if (sourceTime !== "") {
+        const parsed = parseTimestamp(sourceTime);
+        // 開始時間は、元配信のURLがあるときだけ入れられる
+        if (parsed === null || !videoId) {
+            redirect("/admin/pages/new?error=time");
+        }
+        startSeconds = parsed;
     }
 
     // 1. ページを作る
     const { data: page, error: pageError } = await supabase
         .from("wiki_pages")
-        .insert({ slug, title })
+        .insert({
+            slug,
+            title,
+            category_id: categoryId,
+            source_video_id: videoId,
+            source_start_seconds: startSeconds,
+            source_label: sourceLabel === "" ? null : sourceLabel,
+        })
         .select("id")
         .single();
 

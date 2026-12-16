@@ -2,12 +2,16 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { canUseEditing } from "@/lib/access";
 
 export async function proposeEdit(formData: FormData) {
     const slug = String(formData.get("slug") ?? "");
     const body = String(formData.get("body") ?? "").trim();
 
     const supabase = await createClient();
+    if (!(await canUseEditing(supabase))) {
+        redirect("/wiki");
+    }
 
     // 対象のページがあるか確認する
     const { data: page } = await supabase

@@ -22,6 +22,7 @@ export type Database = {
           tagline: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           id?: number
@@ -46,6 +47,7 @@ export type Database = {
           sort_order: number
           value: string
         }
+        ComputedFields: never
         Insert: {
           id?: never
           label: string
@@ -77,6 +79,7 @@ export type Database = {
           id: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -96,6 +99,7 @@ export type Database = {
           song_id: number
           tag_id: number
         }
+        ComputedFields: never
         Insert: {
           song_id: number
           tag_id: number
@@ -132,6 +136,7 @@ export type Database = {
           title: string
           youtube_video_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -159,6 +164,7 @@ export type Database = {
           id: number
           name: string
         }
+        ComputedFields: never
         Insert: {
           id?: never
           name: string
@@ -175,6 +181,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           id?: never
           name: string
@@ -197,6 +204,7 @@ export type Database = {
           title: string
           type_id: number | null
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           event_date: string
@@ -232,32 +240,71 @@ export type Database = {
           },
         ]
       }
+      wiki_categories: {
+        Row: {
+          id: number
+          name: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          id?: never
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       wiki_pages: {
         Row: {
+          category_id: number | null
           created_at: string
           current_revision_id: number | null
           deleted_at: string | null
           id: number
           slug: string
+          source_label: string | null
+          source_start_seconds: number | null
+          source_video_id: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
+          category_id?: number | null
           created_at?: string
           current_revision_id?: number | null
           deleted_at?: string | null
           id?: never
           slug: string
+          source_label?: string | null
+          source_start_seconds?: number | null
+          source_video_id?: string | null
           title: string
         }
         Update: {
+          category_id?: number | null
           created_at?: string
           current_revision_id?: number | null
           deleted_at?: string | null
           id?: never
           slug?: string
+          source_label?: string | null
+          source_start_seconds?: number | null
+          source_video_id?: string | null
           title?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "wiki_pages_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "wiki_categories"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "wiki_pages_current_revision_fk"
             columns: ["current_revision_id"]
@@ -276,6 +323,7 @@ export type Database = {
           page_id: number
           status: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -314,7 +362,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

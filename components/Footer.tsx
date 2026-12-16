@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faYoutube, faXTwitter } from "@fortawesome/free-brands-svg-icons";
 import { faLink } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import { FAN_EDITING_ENABLED } from "@/lib/features";
 
 // ↓ ここに、公式のURLを入れてください
 const YOUTUBE_URL = "https://www.youtube.com/@%E3%81%BE%E3%82%93%E3%81%B7%E3%81%8F%E3%81%BD%E3%81%BD";
@@ -16,7 +17,7 @@ const sitemap = [
     { href: "/profile", label: "プロフィール" },
     { href: "/timeline", label: "まんぷくぽぽの歴史" },
     { href: "/songs", label: "歌動画紹介" },
-    { href: "/wiki", label: "ぽぽらーwiki" },
+    { href: "/wiki", label: "まんぷく百科事典" },
 ];
 const officialLinks: { label: string; url: string; icon: IconDefinition }[] = [
     { label: "YouTube", url: YOUTUBE_URL, icon: faYoutube },

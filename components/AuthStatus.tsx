@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import LoginButton from "./LoginButton";
 import LogoutButton from "./LogoutButton";
+import { FAN_EDITING_ENABLED } from "@/lib/features";
 
 export default async function AuthStatus({ place }: { place: "top" | "footer" }) {
     await connection();
@@ -11,9 +12,9 @@ export default async function AuthStatus({ place }: { place: "top" | "footer" })
     const { data } = await supabase.auth.getClaims();
     const claims = data?.claims;
 
-    // ログインしていないとき：フッターにだけログインボタンを出す
+    // ログインしていないとき：スイッチが入っているときだけ、フッターにログインボタンを出す
     if (!claims) {
-        return place === "footer" ? <LoginButton /> : null;
+        return place === "footer" && FAN_EDITING_ENABLED ? <LoginButton /> : null;
     }
 
     // ログインしているとき：フッターには何も出さない

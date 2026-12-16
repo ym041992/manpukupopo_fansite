@@ -1,7 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faYoutube } from "@fortawesome/free-brands-svg-icons";
 import { supabase } from "@/lib/supabase";
+import { FAN_EDITING_ENABLED } from "@/lib/features";
+import { formatTimestamp, youtubeUrl } from "@/lib/youtube";
 import MarkdownView from "@/components/MarkdownView";
 
 type Props = {
@@ -16,7 +20,7 @@ async function WikiArticle({ params, searchParams }: Props) {
     const { data: page, error } = await supabase
         .from("wiki_pages")
         .select(
-            "slug, title, current_revision:wiki_revisions!current_revision_id(body, created_at)"
+            "slug, title, source_video_id, source_start_seconds, source_label, wiki_categories(name), current_revision:wiki_revisions!current_revision_id(body, created_at)"
         )
         .eq("slug", slug)
         .maybeSingle();
@@ -39,30 +43,58 @@ async function WikiArticle({ params, searchParams }: Props) {
                 </p>
             )}
 
-            <div className="mt-4 flex items-center justify-between">
-                <h1 className="text-2xl font-bold">{page.title}</h1>
-                <div className="flex gap-4 text-sm">
-                    <Link
-                        href={`/wiki/${page.slug}/edit`}
-                        className="text-blue-600 hover:underline"
-                    >
-                        編集する
-                    </Link>
-                    <Link
-                        href={`/wiki/${page.slug}/history`}
-                        className="text-blue-600 hover:underline"
-                    >
-                        履歴
-                    </Link>
+            <div className="mt-4 flex items-end justify-between gap-4">
+                <div>
+                    {page.wiki_categories && (
+                        <p className="text-xs text-ink/70">{page.wiki_categories.name}</p>
+                    )}
+                    <h1 className="text-3xl font-light">{page.title}</h1>
                 </div>
+
+                {FAN_EDITING_ENABLED && (
+                    <div className="flex gap-4 text-sm">
+                        <Link
+                            href={`/wiki/${page.slug}/edit`}
+                            className="text-mint-ink hover:underline"
+                        >
+                            編集する
+                        </Link>
+                        <Link
+                            href={`/wiki/${page.slug}/history`}
+                            className="text-mint-ink hover:underline"
+                        >
+                            履歴
+                        </Link>
+                    </div>
+                )}
             </div>
+
+            {page.source_video_id && (
+                <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <a
+                        href={youtubeUrl(page.source_video_id, page.source_start_seconds)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full bg-mint px-4 py-1.5 font-medium hover:opacity-80"
+                    >
+                        <FontAwesomeIcon icon={faYoutube} />
+                        元の配信を見る
+                        {page.source_start_seconds
+                            ? `（${formatTimestamp(page.source_start_seconds)}〜）`
+                            : ""}
+                    </a>
+                    {page.source_label && (
+                        <span className="text-ink/70">{page.source_label}</span>
+                    )}
+                </p>
+            )}
 
             {revision ? (
                 <>
                     <div className="mt-6">
                         <MarkdownView>{revision.body}</MarkdownView>
                     </div>
-                    <p className="mt-8 text-xs text-gray-500">
+                    <p className="mt-8 text-xs text-ink/70">
                         最終更新：
                         {new Date(revision.created_at).toLocaleDateString("ja-JP", {
                             timeZone: "Asia/Tokyo",
@@ -70,9 +102,7 @@ async function WikiArticle({ params, searchParams }: Props) {
                     </p>
                 </>
             ) : (
-                <p className="mt-6 text-gray-500">
-                    まだ公開されている本文がありません。
-                </p>
+                <p className="mt-6 text-ink/70">まだ公開されている本文がありません。</p>
             )}
         </>
     );
@@ -81,8 +111,8 @@ async function WikiArticle({ params, searchParams }: Props) {
 export default function WikiPageRoute({ params, searchParams }: Props) {
     return (
         <main className="mx-auto max-w-3xl p-8">
-            <Link href="/wiki" className="text-sm text-blue-600 hover:underline">
-                ← wiki一覧に戻る
+            <Link href="/wiki" className="text-sm text-mint-ink hover:underline">
+                ← まんぷく百科事典に戻る
             </Link>
             <Suspense fallback={<p className="mt-4">読み込み中…</p>}>
                 <WikiArticle params={params} searchParams={searchParams} />

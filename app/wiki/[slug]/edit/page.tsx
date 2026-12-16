@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import LoginButton from "@/components/LoginButton";
 import { proposeEdit } from "@/app/wiki/actions";
 import MarkdownEditor from "@/components/MarkdownEditor";
+import { canUseEditing } from "@/lib/access";
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -19,6 +20,10 @@ async function EditForm({ params, searchParams }: Props) {
     const { error: errorFlag } = await searchParams;
 
     const supabase = await createClient();
+    // スイッチが切れているときは、管理者以外には、このページがないものとして扱う
+    if (!(await canUseEditing(supabase))) {
+        return <p className="mt-6">このページは公開されていません。</p>;
+    }
 
     const { data: claimsData } = await supabase.auth.getClaims();
     if (!claimsData?.claims) {
