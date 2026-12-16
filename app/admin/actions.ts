@@ -119,11 +119,13 @@ export async function createPage(formData: FormData) {
     const slug = String(formData.get("slug") ?? "").trim();
     const title = String(formData.get("title") ?? "").trim();
     const body = String(formData.get("body") ?? "").trim();
+    const summary = String(formData.get("summary") ?? "").trim();
 
     // 入力の確認（slugは小文字・数字・ハイフンだけ）
     const slugOk = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 60;
     const titleOk = title.length > 0 && title.length <= 100;
     const bodyOk = body.length > 0 && body.length <= 20000;
+    const summaryOk = summary.length <= 200;
 
     // カテゴリ（空なら未分類）
     const categoryRaw = String(formData.get("category_id") ?? "");
@@ -138,6 +140,9 @@ export async function createPage(formData: FormData) {
 
     if (!slugOk || !titleOk || !bodyOk || !categoryOk || !labelOk) {
         redirect("/admin/pages/new?error=invalid");
+    }
+    if (!summaryOk) {
+        redirect("/admin/pages/new?error=summary");
     }
 
     let videoId: string | null = null;
@@ -166,6 +171,7 @@ export async function createPage(formData: FormData) {
         .insert({
             slug,
             title,
+            summary: summary === "" ? null : summary,
             category_id: categoryId,
             source_video_id: videoId,
             source_start_seconds: startSeconds,

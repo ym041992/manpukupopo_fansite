@@ -60,6 +60,11 @@ async function NewPageForm({ searchParams }: Props) {
                     開始時間は、「12:34」や「1:02:03」の形で入力してください。元配信のURLも必要です。
                 </p>
             )}
+            {errorFlag === "summary" && (
+                <p className="mb-4 rounded bg-red-100 p-3 text-sm text-red-800">
+                    概要は200文字以内で入力してください。
+                </p>
+            )}
 
             <form action={createPage} className="space-y-4">
                 <div>
@@ -93,7 +98,22 @@ async function NewPageForm({ searchParams }: Props) {
                         className="mt-1 w-full rounded border border-gray-300 p-2"
                     />
                 </div>
-
+                <div>
+                    <label htmlFor="summary" className="block text-sm font-medium">
+                        概要
+                    </label>
+                    <textarea
+                        id="summary"
+                        name="summary"
+                        rows={3}
+                        maxLength={200}
+                        placeholder="例：まんぷくぽぽさんの配信でよく使われる用語をまとめたページです。"
+                        className="mt-1 w-full rounded border border-gray-300 p-2"
+                    />
+                    <p className="mt-1 text-xs text-gray-500">
+                        項目の冒頭に表示される、1〜2文の説明です（200文字まで）。空でもOKです。
+                    </p>
+                </div>
                 <div>
                     <label htmlFor="category_id" className="block text-sm font-medium">
                         カテゴリ
