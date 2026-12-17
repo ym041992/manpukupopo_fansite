@@ -20,8 +20,8 @@ export default function Header() {
                     <Image
                         src="/sitelogo_m.png"
                         alt="ぽぽらーのわ トップへ"
-                        width={972}
-                        height={575}
+                        width={973}
+                        height={585}
                         priority
                         className="h-12 w-auto"
                     />

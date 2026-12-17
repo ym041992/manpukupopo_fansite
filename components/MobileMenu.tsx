@@ -10,22 +10,18 @@ type NavLink = { href: string; label: string };
 
 export default function MobileMenu({
     links,
-    children,
 }: {
     links: NavLink[];
     children?: ReactNode;
 }) {
     const [open, setOpen] = useState(false);
 
-    // メニュー表示中は背景スクロールをロック
     useEffect(() => {
         if (open) {
             document.body.style.overflow = "hidden";
         } else {
             document.body.style.overflow = "";
         }
-
-        // コンポーネントが消えるときも解除
         return () => {
             document.body.style.overflow = "";
         };
@@ -46,7 +42,7 @@ export default function MobileMenu({
 
             {open && (
                 <>
-                    {/* 外側タップで閉じるためのオーバーレイ */}
+                    {/* オーバーレイ */}
                     <div
                         className="fixed inset-0 z-40 bg-black/10"
                         onClick={() => setOpen(false)}
@@ -56,26 +52,22 @@ export default function MobileMenu({
                     {/* メニュー本体 */}
                     <div
                         id="mobile-menu"
-                        className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl bg-white shadow-lg"
+                        className="absolute inset-x-3 top-full z-50 mt-2 overflow-hidden rounded-md bg-white shadow-xs"
                     >
-                        <ul>
+                        {/* メニューリスト */}
+                        <ul className="px-2 py-3">
                             {links.map((link) => (
-                                <li key={link.href} className="border-t border-mint-deep/30">
+                                <li key={link.href}>
                                     <Link
                                         href={link.href}
                                         onClick={() => setOpen(false)}
-                                        className="block px-5 py-3.5 text-[15px] font-medium text-ink hover:bg-mint/50 transition-colors"
+                                        className="block rounded-xl px-4 py-3.5 text-[15px] font-medium text-ink active:bg-mint/50"
                                     >
                                         {link.label}
                                     </Link>
                                 </li>
                             ))}
                         </ul>
-                        {children && (
-                            <div className="border-t border-mint/30 px-5 py-3 text-sm text-ink/70">
-                                {children}
-                            </div>
-                        )}
                     </div>
                 </>
             )}

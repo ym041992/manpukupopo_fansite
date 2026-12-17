@@ -24,6 +24,7 @@ async function WikiArticle({ params, searchParams }: Props) {
             "slug, title, summary, source_video_id, source_start_seconds, source_label, wiki_categories(name), current_revision:wiki_revisions!current_revision_id(body, created_at)"
         )
         .eq("slug", slug)
+        .is("deleted_at", null)
         .maybeSingle();
 
     if (error) {

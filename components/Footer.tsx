@@ -6,7 +6,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faYoutube, faXTwitter } from "@fortawesome/free-brands-svg-icons";
 import { faLink } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { FAN_EDITING_ENABLED } from "@/lib/features";
 
 // ↓ ここに、公式のURLを入れてください
 const YOUTUBE_URL = "https://www.youtube.com/@%E3%81%BE%E3%82%93%E3%81%B7%E3%81%8F%E3%81%BD%E3%81%BD";
@@ -33,8 +32,8 @@ export default function Footer() {
                     <Image
                         src="/sitelogo.png"
                         alt="ぽぽらーのわ（まんぷくぽぽ ファンサイト）"
-                        width={972}
-                        height={575}
+                        width={973}
+                        height={585}
                         className="h-24 w-auto"
                     />
                 </Link>
