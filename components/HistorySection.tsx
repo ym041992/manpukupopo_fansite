@@ -3,17 +3,8 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import SectionHeading from "./SectionHeading";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faYoutube, faXTwitter } from "@fortawesome/free-brands-svg-icons";
-import { faTowerBroadcast, faMusic, faCircle } from "@fortawesome/free-solid-svg-icons";
-import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-
-// 種別ごとのアイコン（種別の名前と一致させる）
-const TYPE_ICONS: Record<string, IconDefinition> = {
-    動画: faYoutube,
-    配信: faTowerBroadcast,
-    音楽: faMusic,
-    ツイート: faXTwitter,
-};
+import { faCircle } from "@fortawesome/free-solid-svg-icons";
+import { TYPE_ICONS } from "@/lib/timeline-type-icons";
 
 async function HistoryContent() {
     const { data: events, error } = await supabase

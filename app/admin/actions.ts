@@ -220,3 +220,175 @@ export async function createPage(formData: FormData) {
 
     redirect(`/wiki/${slug}`);
 }
+export async function updatePage(formData: FormData) {
+    const supabase = await requireAdmin();
+
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims?.sub;
+    if (!userId) {
+        redirect("/");
+    }
+
+    const slug = String(formData.get("slug") ?? "").trim();
+    const editPath = `/admin/pages/${encodeURIComponent(slug)}/edit`;
+
+    // 対象の項目と、いまの本文を取得する
+    const { data: page } = await supabase
+        .from("wiki_pages")
+        .select(
+            "id, slug, current_revision:wiki_revisions!current_revision_id(body)"
+        )
+        .eq("slug", slug)
+        .maybeSingle();
+
+    if (!page) {
+        redirect("/wiki");
+    }
+
+    const title = String(formData.get("title") ?? "").trim();
+    const summary = String(formData.get("summary") ?? "").trim();
+    const body = String(formData.get("body") ?? "")
+        .replace(/\r\n/g, "\n")
+        .trim();
+
+    const titleOk = title.length > 0 && title.length <= 100;
+    const bodyOk = body.length > 0 && body.length <= 20000;
+    const summaryOk = summary.length <= 200;
+
+    const categoryRaw = String(formData.get("category_id") ?? "");
+    const categoryId = categoryRaw === "" ? null : Number(categoryRaw);
+    const categoryOk = categoryId === null || Number.isInteger(categoryId);
+
+    const sourceUrl = String(formData.get("source_url") ?? "").trim();
+    const sourceTime = String(formData.get("source_time") ?? "").trim();
+    const sourceLabel = String(formData.get("source_label") ?? "").trim();
+    const labelOk = sourceLabel.length <= 100;
+
+    if (!titleOk || !bodyOk || !categoryOk || !labelOk) {
+        redirect(`${editPath}?error=invalid`);
+    }
+    if (!summaryOk) {
+        redirect(`${editPath}?error=summary`);
+    }
+
+    let videoId: string | null = null;
+    let startSeconds: number | null = null;
+
+    if (sourceUrl !== "") {
+        videoId = extractVideoId(sourceUrl);
+        if (!videoId) {
+            redirect(`${editPath}?error=source`);
+        }
+        startSeconds = extractStartSeconds(sourceUrl);
+    }
+
+    if (sourceTime !== "") {
+        const parsed = parseTimestamp(sourceTime);
+        // 開始時間は、元配信のURLがあるときだけ入れられる
+        if (parsed === null || !videoId) {
+            redirect(`${editPath}?error=time`);
+        }
+        startSeconds = parsed;
+    }
+
+    // 1. 本文が変わったときだけ、新しい版を追加して承認済みにする
+    const currentBody = (page.current_revision?.body ?? "")
+        .replace(/\r\n/g, "\n")
+        .trim();
+
+    let newRevisionId: number | null = null;
+
+    if (body !== currentBody) {
+        const { data: revision, error: revisionError } = await supabase
+            .from("wiki_revisions")
+            .insert({
+                page_id: page.id,
+                body,
+                edited_by: userId,
+                status: "pending",
+            })
+            .select("id")
+            .single();
+
+        if (revisionError) {
+            console.error(revisionError.message);
+            redirect(`${editPath}?error=save`);
+        }
+
+        const { error: approveError } = await supabase
+            .from("wiki_revisions")
+            .update({ status: "approved" })
+            .eq("id", revision.id);
+
+        if (approveError) {
+            console.error(approveError.message);
+            redirect(`${editPath}?error=save`);
+        }
+
+        newRevisionId = revision.id;
+    }
+
+    // 2. 項目の情報と「現在の版」を、1回の更新でまとめて書き換える
+    const { error: pageError } = await supabase
+        .from("wiki_pages")
+        .update({
+            title,
+            summary: summary === "" ? null : summary,
+            category_id: categoryId,
+            source_video_id: videoId,
+            source_start_seconds: startSeconds,
+            source_label: sourceLabel === "" ? null : sourceLabel,
+            ...(newRevisionId !== null
+                ? { current_revision_id: newRevisionId }
+                : {}),
+        })
+        .eq("id", page.id);
+
+    if (pageError) {
+        console.error(pageError.message);
+        redirect(`${editPath}?error=save`);
+    }
+
+    redirect(`${editPath}?saved=1`);
+}
+export async function softDeletePage(formData: FormData) {
+    const supabase = await requireAdmin();
+
+    const slug = String(formData.get("slug") ?? "").trim();
+    if (slug === "") {
+        redirect("/admin/pages");
+    }
+
+    const { error } = await supabase
+        .from("wiki_pages")
+        .update({ deleted_at: new Date().toISOString() })
+        .eq("slug", slug);
+
+    if (error) {
+        console.error(error.message);
+        redirect("/admin/pages?error=1");
+    }
+
+    redirect("/admin/pages?deleted=1");
+}
+
+export async function restorePage(formData: FormData) {
+    const supabase = await requireAdmin();
+
+    const slug = String(formData.get("slug") ?? "").trim();
+    if (slug === "") {
+        redirect("/admin/pages");
+    }
+
+    const { error } = await supabase
+        .from("wiki_pages")
+        .update({ deleted_at: null })
+        .eq("slug", slug);
+
+    if (error) {
+        console.error(error.message);
+        redirect("/admin/pages?error=1");
+    }
+
+    redirect("/admin/pages?restored=1");
+}

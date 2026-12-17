@@ -40,6 +40,9 @@ export default async function AuthStatus({ place }: { place: "top" | "footer" })
                         <Link href="/admin/revisions" className="underline hover:no-underline">
                             承認待ち
                         </Link>
+                        <Link href="/admin/pages" className="underline hover:no-underline">
+                            項目の管理
+                        </Link>
                         <Link href="/admin/pages/new" className="underline hover:no-underline">
                             ページ作成
                         </Link>

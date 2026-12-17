@@ -8,6 +8,7 @@ import { FAN_EDITING_ENABLED } from "@/lib/features";
 import { formatTimestamp, youtubeUrl } from "@/lib/youtube";
 import MarkdownView from "@/components/MarkdownView";
 import TableOfContents from "@/components/TableOfContents";
+import AdminEditLink from "@/components/AdminEditLink";
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -70,6 +71,9 @@ async function WikiArticle({ params, searchParams }: Props) {
                     </div>
                 )}
             </div>
+            <Suspense fallback={null}>
+                <AdminEditLink slug={page.slug} />
+            </Suspense>
             {page.summary && (
                 <p className="mt-4 border-b border-mint pb-6 text-lg leading-relaxed">
                     {page.summary}

@@ -1,37 +1,69 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import SectionHeading from "@/components/SectionHeading";
+import { thumbnailUrl, thumbnailExists } from "@/lib/youtube-thumbnail";
 
 async function SongList() {
     const { data: songs, error } = await supabase
         .from("songs")
-        .select("id, title, tags(name)")
+        .select("id, title, youtube_video_id, tags(name)")
         .order("id");
 
     if (error) {
         return <p>エラー: {error.message}</p>;
     }
 
+    // 全曲のサムネイルを同時に確認し、404（削除など）の曲は外す
+    const checked = await Promise.all(
+        (songs ?? []).map(async (song) => ({
+            song,
+            visible: song.youtube_video_id
+                ? await thumbnailExists(song.youtube_video_id)
+                : true,
+        }))
+    );
+    const visibleSongs = checked.filter((c) => c.visible).map((c) => c.song);
+
+    if (visibleSongs.length === 0) {
+        return <p className="text-ink/70">まだ曲が登録されていません。</p>;
+    }
+
     return (
-        <ul className="space-y-4">
-            {(songs ?? []).map((song) => (
+        <ul className="space-y-3">
+            {visibleSongs.map((song) => (
                 <li key={song.id}>
                     <Link
                         href={`/songs/${song.id}`}
-                        className="font-medium text-blue-600 hover:underline"
+                        className="flex items-center gap-4 rounded-lg bg-white p-3 shadow-xs transition hover:shadow-md"
                     >
-                        {song.title}
+                        {song.youtube_video_id ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                                src={thumbnailUrl(song.youtube_video_id)}
+                                alt=""
+                                loading="lazy"
+                                className="aspect-video w-32 shrink-0 rounded object-cover sm:w-44"
+                            />
+                        ) : (
+                            <div className="aspect-video w-32 shrink-0 rounded bg-mint sm:w-44" />
+                        )}
+                        <div className="min-w-0">
+                            <p className="font-medium text-mint-ink">{song.title}</p>
+                            {song.tags.length > 0 && (
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                    {song.tags.map((tag: { name: string }) => (
+                                        <span
+                                            key={tag.name}
+                                            className="rounded-full bg-mint px-2 py-0.5 text-xs text-ink"
+                                        >
+                                            {tag.name}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </Link>
-                    <div className="mt-1 flex gap-2">
-                        {song.tags.map((tag: { name: string }) => (
-                            <span
-                                key={tag.name}
-                                className="rounded-full bg-gray-200 px-2 py-0.5 text-sm text-gray-800"
-                            >
-                                {tag.name}
-                            </span>
-                        ))}
-                    </div>
                 </li>
             ))}
         </ul>
@@ -40,8 +72,9 @@ async function SongList() {
 
 export default function SongsPage() {
     return (
-        <main className="mx-auto max-w-3xl p-8">
-            <h1 className="mb-4 text-2xl font-bold">歌ってみた一覧</h1>
+        <main className="mx-auto w-full max-w-3xl p-8">
+            <h1 className="sr-only">まんぷくぽぽのうた</h1>
+            <SectionHeading en="Songs" ja="まんぷくぽぽのうた" />
             <Suspense fallback={<p>読み込み中…</p>}>
                 <SongList />
             </Suspense>
