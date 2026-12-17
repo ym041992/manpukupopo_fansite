@@ -57,13 +57,13 @@ async function HistoryContent() {
                         </span>
                     </summary>
 
-                    <ul className="mx-auto max-w-md space-y-4 pb-6 pt-2">
+                    <ul className="mx-auto max-w-xl space-y-4 pb-6 pt-2">
                         {group.items.map((event) => {
                             const typeName = event.timeline_event_types?.name;
                             return (
                                 <li
                                     key={event.id}
-                                    className="rounded-lg bg-white p-4 shadow-md ring-1 ring-mint"
+                                    className="rounded-md bg-white p-4 shadow-xs transition hover:shadow-sm"
                                 >
                                     <p className="text-xs text-ink/70">
                                         {event.event_date.replaceAll("-", "/")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -17,8 +17,22 @@ export default function MobileMenu({
 }) {
     const [open, setOpen] = useState(false);
 
+    // メニュー表示中は背景スクロールをロック
+    useEffect(() => {
+        if (open) {
+            document.body.style.overflow = "hidden";
+        } else {
+            document.body.style.overflow = "";
+        }
+
+        // コンポーネントが消えるときも解除
+        return () => {
+            document.body.style.overflow = "";
+        };
+    }, [open]);
+
     return (
-        <div className="md:hidden">
+        <div className="lg:hidden">
             <button
                 type="button"
                 aria-expanded={open}
@@ -31,25 +45,39 @@ export default function MobileMenu({
             </button>
 
             {open && (
-                <div
-                    id="mobile-menu"
-                    className="absolute inset-x-0 top-full bg-mint shadow-md"
-                >
-                    <ul>
-                        {links.map((link) => (
-                            <li key={link.href} className="border-t border-mint-deep/30">
-                                <Link
-                                    href={link.href}
-                                    onClick={() => setOpen(false)}
-                                    className="block px-6 py-4 text-lg font-medium"
-                                >
-                                    {link.label}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                    {children}
-                </div>
+                <>
+                    {/* 外側タップで閉じるためのオーバーレイ */}
+                    <div
+                        className="fixed inset-0 z-40 bg-black/10"
+                        onClick={() => setOpen(false)}
+                        aria-hidden="true"
+                    />
+
+                    {/* メニュー本体 */}
+                    <div
+                        id="mobile-menu"
+                        className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl bg-white shadow-lg"
+                    >
+                        <ul>
+                            {links.map((link) => (
+                                <li key={link.href} className="border-t border-mint-deep/30">
+                                    <Link
+                                        href={link.href}
+                                        onClick={() => setOpen(false)}
+                                        className="block px-5 py-3.5 text-[15px] font-medium text-ink hover:bg-mint/50 transition-colors"
+                                    >
+                                        {link.label}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                        {children && (
+                            <div className="border-t border-mint/30 px-5 py-3 text-sm text-ink/70">
+                                {children}
+                            </div>
+                        )}
+                    </div>
+                </>
             )}
         </div>
     );

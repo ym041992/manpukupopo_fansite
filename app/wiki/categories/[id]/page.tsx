@@ -67,7 +67,7 @@ async function CategoryArticles({ params }: Props) {
 
 export default function CategoryPageRoute({ params }: Props) {
     return (
-        <main className="mx-auto max-w-3xl p-8">
+        <main className="mx-auto w-full max-w-3xl p-8">
             <Link href="/wiki" className="text-sm text-mint-ink hover:underline">
                 ← まんぷく百科事典に戻る
             </Link>

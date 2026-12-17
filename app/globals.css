@@ -4,6 +4,8 @@
 @theme {
     --color-mint: #bcefe8;
     /* メイン：ナビ背景、バッジ、区切り線 */
+    --color-mint-light: #e8faf7;
+    /* 薄いミント：カード背景、アクセントの背景 */
     --color-mint-deep: #5fa89d;
     /* 濃いミント：線や飾り（文字には使わない） */
     --color-mint-ink: #2f7f74;
@@ -21,6 +23,28 @@
 }
 
 body {
-    background: #ffffff;
+    background: #fdfeff;
     color: var(--color-ink);
+}
+
+@keyframes profile-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-profile-fade-in {
+    animation: profile-fade-in 0.5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-profile-fade-in {
+        animation: none;
+    }
 }

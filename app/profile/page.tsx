@@ -1,55 +1,50 @@
 import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
+import SectionHeading from "@/components/SectionHeading";
+import ProfileSwitcher from "@/components/ProfileSwitcher";
 
 async function Profile() {
-  const { data: profile, error } = await supabase
-    .from("artist_profile")
-    .select("name, tagline, bio, profile_facts(label, value, sort_order)")
-    .eq("id", 1)
-    .order("sort_order", { referencedTable: "profile_facts" })
-    .maybeSingle();
+    const { data: profile, error } = await supabase
+        .from("artist_profile")
+        .select(
+            "name, tagline, bio, profile_forms(id, key, name, display_name, tagline, image_path, sort_order), profile_facts(label, value, sort_order, form_id)"
+        )
+        .eq("id", 1)
+        .order("sort_order", { referencedTable: "profile_forms" })
+        .order("sort_order", { referencedTable: "profile_facts" })
+        .maybeSingle();
 
-  if (error) {
-    return <p>エラー: {error.message}</p>;
-  }
+    if (error) {
+        return <p>エラー: {error.message}</p>;
+    }
 
-  if (!profile) {
-    return <p>プロフィールがまだ登録されていません。</p>;
-  }
+    if (!profile) {
+        return <p>プロフィールがまだ登録されていません。</p>;
+    }
 
-  return (
-    <>
-      <h1 className="text-3xl font-bold">{profile.name}</h1>
-      {profile.tagline && (
-        <p className="mt-1 text-gray-600">{profile.tagline}</p>
-      )}
+    if (profile.profile_forms.length === 0) {
+        return <p>姿の情報がまだ登録されていません。</p>;
+    }
 
-      {profile.bio && (
-        <p className="mt-6 whitespace-pre-wrap">{profile.bio}</p>
-      )}
-
-      {profile.profile_facts.length > 0 && (
-        <dl className="mt-8 grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
-          {profile.profile_facts.map(
-            (fact: { label: string; value: string }) => (
-              <div key={fact.label} className="contents">
-                <dt className="text-gray-500">{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
-            )
-          )}
-        </dl>
-      )}
-    </>
-  );
+    return (
+        <ProfileSwitcher
+            name={profile.name}
+            tagline={profile.tagline}
+            bio={profile.bio}
+            forms={profile.profile_forms}
+            facts={profile.profile_facts}
+        />
+    );
 }
 
 export default function ProfilePage() {
-  return (
-    <main className="mx-auto max-w-3xl p-8">
-      <Suspense fallback={<p>読み込み中…</p>}>
-        <Profile />
-      </Suspense>
-    </main>
-  );
+    return (
+        <main className="mx-auto w-full max-w-4xl p-8">
+            <h1 className="sr-only">プロフィール</h1>
+            <SectionHeading en="Profile" ja="プロフィール" />
+            <Suspense fallback={<p>読み込み中…</p>}>
+                <Profile />
+            </Suspense>
+        </main>
+    );
 }

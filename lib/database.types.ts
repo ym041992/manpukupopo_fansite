@@ -41,6 +41,7 @@ export type Database = {
       }
       profile_facts: {
         Row: {
+          form_id: number | null
           id: number
           label: string
           profile_id: number
@@ -49,6 +50,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          form_id?: number | null
           id?: never
           label: string
           profile_id?: number
@@ -56,6 +58,7 @@ export type Database = {
           value: string
         }
         Update: {
+          form_id?: number | null
           id?: never
           label?: string
           profile_id?: number
@@ -64,7 +67,56 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "profile_facts_form_id_fkey"
+            columns: ["form_id"]
+            isOneToOne: false
+            referencedRelation: "profile_forms"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "profile_facts_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "artist_profile"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profile_forms: {
+        Row: {
+          display_name: string | null
+          id: number
+          image_path: string | null
+          key: string
+          name: string
+          profile_id: number
+          sort_order: number
+          tagline: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          display_name?: string | null
+          id?: never
+          image_path?: string | null
+          key: string
+          name: string
+          profile_id: number
+          sort_order?: number
+          tagline?: string | null
+        }
+        Update: {
+          display_name?: string | null
+          id?: never
+          image_path?: string | null
+          key?: string
+          name?: string
+          profile_id?: number
+          sort_order?: number
+          tagline?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_forms_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "artist_profile"
