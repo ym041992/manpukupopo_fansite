@@ -9,6 +9,7 @@ export type StreamSongRow = {
     artist: string | null;
     release_year: number | null;
     kind: string | null;
+    score: number | null;
     start_seconds: number;
     video_id: string;
     stream_title: string;
@@ -26,6 +27,11 @@ function normalize(text: string) {
         .replace(/[\u30a1-\u30f6]/g, (ch) =>
             String.fromCharCode(ch.charCodeAt(0) - 0x60)
         );
+}
+
+// 点数は、小数点以下3桁で表示する（なければ「—」）
+function formatScore(score: number | null) {
+    return score === null ? "—" : score.toFixed(3);
 }
 
 export default function StreamSongsTable({ rows }: { rows: StreamSongRow[] }) {
@@ -101,6 +107,17 @@ export default function StreamSongsTable({ rows }: { rows: StreamSongRow[] }) {
             })
             .map(({ row }) => row);
     }, [searchable, selectedKind, selectedDecade, query]);
+
+    // 採点のまとめ（絞り込み後の歌で計算。点数のない行は数えない）
+    const scoreSummary = useMemo(() => {
+        const scored = filtered.filter((row) => row.score !== null);
+        if (scored.length === 0) return null;
+        const total = scored.reduce((sum, row) => sum + (row.score ?? 0), 0);
+        const best = scored.reduce((a, b) =>
+            (b.score ?? 0) > (a.score ?? 0) ? b : a
+        );
+        return { count: scored.length, average: total / scored.length, best };
+    }, [filtered]);
 
     const isFiltering =
         selectedKind !== null || selectedDecade !== null || query.trim() !== "";
@@ -216,6 +233,34 @@ export default function StreamSongsTable({ rows }: { rows: StreamSongRow[] }) {
                     </span>
                     {" "}はメンバーシップ限定の配信です（加入者のみ視聴できます）。
                 </p>
+                {scoreSummary && (
+                    <dl className="flex flex-wrap gap-x-6 gap-y-1 rounded-lg bg-white px-4 py-3 text-sm shadow-xs">
+                        <div>
+                            <dt className="inline text-ink/70">採点回数 </dt>
+                            <dd className="inline tabular-nums">{scoreSummary.count}回</dd>
+                        </div>
+                        <div>
+                            <dt className="inline text-ink/70">平均点 </dt>
+                            <dd className="inline font-medium tabular-nums">
+                                {scoreSummary.average.toFixed(3)}点
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="inline text-ink/70">最高点 </dt>
+                            <dd className="inline">
+                                <span className="font-medium tabular-nums">
+                                    {formatScore(scoreSummary.best.score)}点
+                                </span>
+                                <span className="text-ink/70">
+                                    （{scoreSummary.best.song_title}
+                                    {scoreSummary.best.streamed_on &&
+                                        `・${scoreSummary.best.streamed_on.replaceAll("-", "/")}`}
+                                    ）
+                                </span>
+                            </dd>
+                        </div>
+                    </dl>
+                )}
             </div>
 
             {filtered.length === 0 ? (
@@ -240,6 +285,7 @@ export default function StreamSongsTable({ rows }: { rows: StreamSongRow[] }) {
                                     <th scope="col" className="px-3 py-2 font-medium">原曲アーティスト</th>
                                     <th scope="col" className="px-3 py-2 font-medium">リリース年</th>
                                     <th scope="col" className="px-3 py-2 font-medium">種別</th>
+                                    <th scope="col" className="px-3 py-2 font-medium">点数</th>
                                     <th scope="col" className="px-3 py-2 font-medium">配信</th>
                                     <th scope="col" className="px-3 py-2 font-medium">配信日</th>
                                     <th scope="col" className="px-3 py-2 font-medium">時刻</th>
@@ -259,6 +305,9 @@ export default function StreamSongsTable({ rows }: { rows: StreamSongRow[] }) {
                                             {row.release_year ?? "—"}
                                         </td>
                                         <td className="px-3 py-2">{row.kind ?? "—"}</td>
+                                        <td className="px-3 py-2 text-right tabular-nums">
+                                            {formatScore(row.score)}
+                                        </td>
                                         <td className="px-3 py-2">
                                             {row.is_members_only && (
                                                 <>
@@ -300,6 +349,7 @@ export default function StreamSongsTable({ rows }: { rows: StreamSongRow[] }) {
                             const sub = [
                                 row.artist,
                                 row.release_year ? `${row.release_year}年` : null,
+                                row.score !== null ? `${formatScore(row.score)}点` : null,
                             ]
                                 .filter(Boolean)
                                 .join(" ・ ");

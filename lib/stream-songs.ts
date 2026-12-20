@@ -13,7 +13,7 @@ async function fetchStreamSongRows(): Promise<StreamSongRow[]> {
     const { data, error } = await supabase
         .from("stream_songs")
         .select(
-            "id, song_title, artist, release_year, kind, start_seconds, video_id, streams(title, streamed_on, is_members_only)"
+            "id, song_title, artist, release_year, kind, score, start_seconds, video_id, streams(title, streamed_on, is_members_only)"
         );
 
     if (error) {
@@ -30,6 +30,7 @@ async function fetchStreamSongRows(): Promise<StreamSongRow[]> {
                 artist: row.artist,
                 release_year: row.release_year,
                 kind: row.kind,
+                score: row.score === null ? null : Number(row.score),
                 start_seconds: row.start_seconds ?? 0,
                 video_id: row.video_id,
                 stream_title: stream.title,

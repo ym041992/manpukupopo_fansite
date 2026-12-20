@@ -220,6 +220,7 @@ export type Database = {
           kind: string | null
           note: string | null
           release_year: number | null
+          score: number | null
           song_id: number | null
           song_title: string
           start_seconds: number | null
@@ -235,6 +236,7 @@ export type Database = {
           kind?: string | null
           note?: string | null
           release_year?: number | null
+          score?: number | null
           song_id?: number | null
           song_title: string
           start_seconds?: never
@@ -249,6 +251,7 @@ export type Database = {
           kind?: string | null
           note?: string | null
           release_year?: number | null
+          score?: number | null
           song_id?: number | null
           song_title?: string
           start_seconds?: never
