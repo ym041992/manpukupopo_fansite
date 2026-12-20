@@ -18,6 +18,8 @@ const ERROR_MESSAGES: Record<string, string> = {
         "元配信のURLから動画を読み取れませんでした。YouTubeのURLを確認してください。",
     time: "開始時間は、「12:34」や「1:02:03」の形で入力してください。元配信のURLも必要です。",
     save: "保存できませんでした。もう一度お試しください。",
+    related:
+        "項目は保存しましたが、関連項目を保存できませんでした。もう一度お試しください。",
 };
 
 async function EditForm({ params, searchParams }: Props) {
@@ -43,20 +45,28 @@ async function EditForm({ params, searchParams }: Props) {
         return <p>このページは管理者だけが見られます。</p>;
     }
 
-    const [{ data: page, error }, { data: categories }] = await Promise.all([
-        supabase
-            .from("wiki_pages")
-            .select(
-                "slug, title, summary, category_id, source_video_id, source_start_seconds, source_label, deleted_at, current_revision:wiki_revisions!current_revision_id(body)"
-            )
-            .eq("slug", slug)
-            .maybeSingle(),
-        supabase
-            .from("wiki_categories")
-            .select("id, name")
-            .order("sort_order")
-            .order("id"),
-    ]);
+    const [{ data: page, error }, { data: categories }, { data: relatedCandidates }] =
+        await Promise.all([
+            supabase
+                .from("wiki_pages")
+                .select(
+                    "id, slug, title, summary, category_id, source_video_id, source_start_seconds, source_label, deleted_at, current_revision:wiki_revisions!current_revision_id(body)"
+                )
+                .eq("slug", slug)
+                .maybeSingle(),
+            supabase
+                .from("wiki_categories")
+                .select("id, name")
+                .order("sort_order")
+                .order("id"),
+            // 関連項目の候補（公開中で、この項目自身は除く）
+            supabase
+                .from("wiki_pages")
+                .select("id, title")
+                .is("deleted_at", null)
+                .neq("slug", slug)
+                .order("title"),
+        ]);
 
     if (error) {
         return <p>エラー: {error.message}</p>;
@@ -64,6 +74,11 @@ async function EditForm({ params, searchParams }: Props) {
     if (!page) {
         return <p>この項目は見つかりません。</p>;
     }
+    const { data: relatedRows } = await supabase
+        .from("wiki_related")
+        .select("related_page_id")
+        .eq("page_id", page.id)
+        .order("sort_order");
 
     return (
         <>
@@ -117,6 +132,8 @@ async function EditForm({ params, searchParams }: Props) {
                         sourceLabel: page.source_label ?? "",
                         body: page.current_revision?.body ?? "",
                     }}
+                    relatedCandidates={relatedCandidates ?? []}
+                    defaultRelatedIds={(relatedRows ?? []).map((r) => r.related_page_id)}
                 />
 
                 <button

@@ -27,6 +27,65 @@ async function requireAdmin() {
     return supabase;
 }
 
+// 関連項目の上限
+const MAX_RELATED = 10;
+
+// フォームから、関連項目のIDを取り出す（数字だけ・重複なし・上限まで。選んだ順を保つ）
+function parseRelatedIds(formData: FormData): number[] {
+    const ids: number[] = [];
+    for (const raw of formData.getAll("related_page_id")) {
+        const id = Number(raw);
+        if (Number.isInteger(id) && id > 0 && !ids.includes(id)) {
+            ids.push(id);
+        }
+    }
+    return ids.slice(0, MAX_RELATED);
+}
+
+// 関連項目を保存する。成功したら true
+// 先に「新しい組み合わせ」を追加・更新してから、一覧にないものを消す
+// （途中で失敗しても、関連が全部消えることはない）
+async function saveRelated(
+    supabase: Awaited<ReturnType<typeof requireAdmin>>,
+    pageId: number,
+    relatedIds: number[]
+): Promise<boolean> {
+    // 自分自身は含めない
+    const ids = relatedIds.filter((id) => id !== pageId);
+
+    if (ids.length > 0) {
+        const { error: upsertError } = await supabase.from("wiki_related").upsert(
+            ids.map((relatedId, index) => ({
+                page_id: pageId,
+                related_page_id: relatedId,
+                sort_order: index,
+            })),
+            { onConflict: "page_id,related_page_id" }
+        );
+        if (upsertError) {
+            console.error(upsertError.message);
+            return false;
+        }
+    }
+
+    // 一覧に入っていないものを消す（一覧が空なら、この項目の関連を全部消す）
+    let deleteQuery = supabase.from("wiki_related").delete().eq("page_id", pageId);
+    if (ids.length > 0) {
+        deleteQuery = deleteQuery.not(
+            "related_page_id",
+            "in",
+            `(${ids.join(",")})`
+        );
+    }
+    const { error: deleteError } = await deleteQuery;
+    if (deleteError) {
+        console.error(deleteError.message);
+        return false;
+    }
+
+    return true;
+}
+
 export async function reviewRevision(formData: FormData) {
     const supabase = await requireAdmin();
 
@@ -220,6 +279,12 @@ export async function createPage(formData: FormData) {
         .update({ current_revision_id: revision.id })
         .eq("id", page.id);
 
+    // 5. 関連項目を保存する（失敗しても項目は作成済みなので、修正画面で知らせる）
+    const relatedOk = await saveRelated(supabase, page.id, parseRelatedIds(formData));
+    if (!relatedOk) {
+        redirect(`/admin/pages/${encodeURIComponent(slug)}/edit?error=related`);
+    }
+
     redirect(`/wiki/${slug}`);
 }
 export async function updatePage(formData: FormData) {
@@ -349,6 +414,12 @@ export async function updatePage(formData: FormData) {
     if (pageError) {
         console.error(pageError.message);
         redirect(`${editPath}?error=save`);
+    }
+
+    // 3. 関連項目を保存する
+    const relatedOk = await saveRelated(supabase, page.id, parseRelatedIds(formData));
+    if (!relatedOk) {
+        redirect(`${editPath}?error=related`);
     }
 
     redirect(`${editPath}?saved=1`);

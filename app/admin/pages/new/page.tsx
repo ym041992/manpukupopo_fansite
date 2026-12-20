@@ -48,6 +48,13 @@ async function NewPageForm({ searchParams }: Props) {
         .order("sort_order")
         .order("id");
 
+    // 関連項目の候補（公開中の項目）
+    const { data: relatedCandidates } = await supabase
+        .from("wiki_pages")
+        .select("id, title")
+        .is("deleted_at", null)
+        .order("title");
+
     return (
         <>
             {errorFlag && ERROR_MESSAGES[errorFlag] && (
@@ -75,7 +82,11 @@ async function NewPageForm({ searchParams }: Props) {
                     </p>
                 </div>
 
-                <PageFields mode="create" categories={categories ?? []} />
+                <PageFields
+                    mode="create"
+                    categories={categories ?? []}
+                    relatedCandidates={relatedCandidates ?? []}
+                />
 
                 <button
                     type="submit"

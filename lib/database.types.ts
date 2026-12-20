@@ -369,6 +369,43 @@ export type Database = {
           },
         ]
       }
+      wiki_related: {
+        Row: {
+          created_at: string
+          page_id: number
+          related_page_id: number
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          page_id: number
+          related_page_id: number
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          page_id?: number
+          related_page_id?: number
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wiki_related_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "wiki_pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wiki_related_related_page_id_fkey"
+            columns: ["related_page_id"]
+            isOneToOne: false
+            referencedRelation: "wiki_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wiki_revisions: {
         Row: {
           body: string

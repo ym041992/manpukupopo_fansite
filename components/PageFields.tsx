@@ -1,4 +1,5 @@
 import MarkdownEditor from "@/components/MarkdownEditor";
+import RelatedPicker from "@/components/RelatedPicker";
 
 export type PageFieldsDefaults = {
     title: string;
@@ -27,10 +28,14 @@ export default function PageFields({
     mode,
     categories,
     defaults = EMPTY_PAGE_DEFAULTS,
+    relatedCandidates = [],
+    defaultRelatedIds = [],
 }: {
     mode: "create" | "edit";
     categories: { id: number; name: string }[];
     defaults?: PageFieldsDefaults;
+    relatedCandidates?: { id: number; title: string }[];
+    defaultRelatedIds?: number[];
 }) {
     return (
         <>
@@ -146,6 +151,18 @@ export default function PageFields({
                 <span className="block text-sm font-medium">本文</span>
                 <div className="mt-1">
                     <MarkdownEditor defaultValue={defaults.body} />
+                </div>
+            </div>
+            <div>
+                <span className="block text-sm font-medium">関連項目</span>
+                <p className={helpClass}>
+                    項目ページの下に「関連項目」として表示されます。選んだ順に並びます。
+                </p>
+                <div className="mt-1">
+                    <RelatedPicker
+                        candidates={relatedCandidates}
+                        defaultIds={defaultRelatedIds}
+                    />
                 </div>
             </div>
         </>

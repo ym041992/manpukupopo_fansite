@@ -22,7 +22,7 @@ async function WikiArticle({ params, searchParams }: Props) {
     const { data: page, error } = await supabase
         .from("wiki_pages")
         .select(
-            "slug, title, summary, source_video_id, source_start_seconds, source_label, wiki_categories(name), current_revision:wiki_revisions!current_revision_id(body, created_at)"
+            "id, slug, title, summary, source_video_id, source_start_seconds, source_label, wiki_categories(name), current_revision:wiki_revisions!current_revision_id(body, created_at)"
         )
         .eq("slug", slug)
         .is("deleted_at", null)
@@ -37,6 +37,22 @@ async function WikiArticle({ params, searchParams }: Props) {
     }
 
     const revision = page.current_revision;
+
+    // 関連項目（選んだ順。削除済み・本文のない項目は除く）
+    const { data: relatedRows } = await supabase
+        .from("wiki_related")
+        .select(
+            "sort_order, related:wiki_pages!related_page_id(slug, title, summary, deleted_at, current_revision_id)"
+        )
+        .eq("page_id", page.id)
+        .order("sort_order");
+
+    const relatedPages = (relatedRows ?? [])
+        .map((row) => row.related)
+        .filter(
+            (p): p is NonNullable<typeof p> =>
+                p !== null && p.deleted_at === null && p.current_revision_id !== null
+        );
 
     return (
         <>
@@ -111,6 +127,32 @@ async function WikiArticle({ params, searchParams }: Props) {
                             timeZone: "Asia/Tokyo",
                         })}
                     </p>
+                    {relatedPages.length > 0 && (
+                        <section className="mt-12">
+                            <h2 className="mb-3 border-b border-mint pb-1 text-xl font-light">
+                                関連項目
+                            </h2>
+                            <ul className="grid gap-3 sm:grid-cols-2">
+                                {relatedPages.map((related) => (
+                                    <li key={related.slug}>
+                                        <Link
+                                            href={`/wiki/${related.slug}`}
+                                            className="block h-full rounded-lg bg-white px-4 py-3 shadow-xs hover:shadow-md"
+                                        >
+                                            <span className="block font-medium text-mint-ink">
+                                                {related.title}
+                                            </span>
+                                            {related.summary && (
+                                                <span className="mt-1 line-clamp-2 block text-sm text-ink/70">
+                                                    {related.summary}
+                                                </span>
+                                            )}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
                 </>
             ) : (
                 <p className="mt-6 text-ink/70">まだ公開されている本文がありません。</p>
