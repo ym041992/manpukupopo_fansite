@@ -102,6 +102,7 @@ async function EditForm({ params, searchParams }: Props) {
                 <input type="hidden" name="slug" value={page.slug} />
 
                 <PageFields
+                    mode="edit"
                     categories={categories ?? []}
                     defaults={{
                         title: page.title,

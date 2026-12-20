@@ -118,7 +118,9 @@ export async function createPage(formData: FormData) {
 
     const slug = String(formData.get("slug") ?? "").trim();
     const title = String(formData.get("title") ?? "").trim();
-    const body = String(formData.get("body") ?? "").trim();
+    const body = String(formData.get("body") ?? "")
+        .replace(/\r\n/g, "\n")
+        .trim();
     const summary = String(formData.get("summary") ?? "").trim();
 
     // 入力の確認（slugは小文字・数字・ハイフンだけ）

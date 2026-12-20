@@ -10,15 +10,27 @@ export type PageFieldsDefaults = {
     body: string;
 };
 
+export const EMPTY_PAGE_DEFAULTS: PageFieldsDefaults = {
+    title: "",
+    summary: "",
+    categoryId: null,
+    sourceUrl: "",
+    sourceTime: "",
+    sourceLabel: "",
+    body: "",
+};
+
 const inputClass = "mt-1 w-full rounded border border-mint-deep bg-white p-2";
 const helpClass = "mt-1 text-xs text-ink/70";
 
 export default function PageFields({
+    mode,
     categories,
-    defaults,
+    defaults = EMPTY_PAGE_DEFAULTS,
 }: {
+    mode: "create" | "edit";
     categories: { id: number; name: string }[];
-    defaults: PageFieldsDefaults;
+    defaults?: PageFieldsDefaults;
 }) {
     return (
         <>
@@ -32,6 +44,7 @@ export default function PageFields({
                     required
                     maxLength={100}
                     defaultValue={defaults.title}
+                    placeholder="項目の名前を入力"
                     className={inputClass}
                 />
             </div>
@@ -46,6 +59,7 @@ export default function PageFields({
                     rows={3}
                     maxLength={200}
                     defaultValue={defaults.summary}
+                    placeholder="この項目を、1〜2文で説明します。"
                     className={inputClass}
                 />
                 <p className={helpClass}>
@@ -89,7 +103,9 @@ export default function PageFields({
                         className={inputClass}
                     />
                     <p className={helpClass}>
-                        空にして保存すると、元配信の設定がすべて消えます。
+                        YouTubeの「共有」で「開始位置」にチェックを入れてコピーしたURLなら、開始時間も自動で読み取ります。
+                        {mode === "edit" &&
+                            "空にして保存すると、元配信の設定がすべて消えます。"}
                     </p>
                 </div>
 
@@ -105,7 +121,9 @@ export default function PageFields({
                         className={inputClass}
                     />
                     <p className={helpClass}>
-                        「12:34」や「1:02:03」の形で入力します。元配信のURLが必要です。
+                        {mode === "create"
+                            ? "URLに時間がついていれば、空のままで大丈夫です。入力した場合は、こちらが優先されます。"
+                            : "入力した場合は、URLについた時間より優先されます。URLを変えたときは、この欄も確認してください。"}
                     </p>
                 </div>
 
