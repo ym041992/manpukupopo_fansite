@@ -182,7 +182,7 @@ export default function TimelineView({
                                         )}
                                         {event.songs && (
                                             <Link
-                                                href={`/songs/${event.songs.id}`}
+                                                href={`/music/${event.songs.id}`}
                                                 className="mt-1 inline-block text-sm text-mint-ink hover:underline"
                                             >
                                                 🎵 {event.songs.title}

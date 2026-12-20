@@ -34,7 +34,7 @@ async function SongList() {
             {visibleSongs.map((song) => (
                 <li key={song.id}>
                     <Link
-                        href={`/songs/${song.id}`}
+                        href={`/music/${song.id}`}
                         className="flex items-center gap-4 rounded-lg bg-white p-3 shadow-xs transition hover:shadow-md"
                     >
                         {song.youtube_video_id ? (
@@ -74,7 +74,7 @@ export default function SongsPage() {
     return (
         <main className="mx-auto w-full max-w-3xl p-8">
             <h1 className="sr-only">まんぷくぽぽのうた</h1>
-            <SectionHeading en="Songs" ja="まんぷくぽぽのうた" />
+            <SectionHeading en="Music" ja="まんぷくぽぽのうた" />
             <Suspense fallback={<p>読み込み中…</p>}>
                 <SongList />
             </Suspense>

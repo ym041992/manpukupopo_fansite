@@ -9,8 +9,8 @@ import { thumbnailExists } from "@/lib/youtube-thumbnail";
 function BackToList() {
     return (
         <Link
-            href="/songs"
-            className="inline-flex items-center rounded-full bg-mint px-4 py-1.5 text-sm font-medium hover:opacity-80"
+            href="/music"
+            className="text-mint-ink items-center px-4 py-1.5 text-sm font-medium hover:opacity-80"
         >
             ← 一覧に戻る
         </Link>
@@ -74,7 +74,7 @@ async function SongDetail({ params }: { params: Promise<{ id: string }> }) {
     return (
         <>
             <div className="mt-6">
-                <p className="text-xs tracking-widest text-ink/70">Song</p>
+                <p className="text-xs tracking-widest text-ink/70">Music</p>
                 <h1 className="text-3xl font-light">{song.title}</h1>
             </div>
 
@@ -145,7 +145,7 @@ async function SongDetail({ params }: { params: Promise<{ id: string }> }) {
             <div className="mt-10 grid grid-cols-2 gap-3">
                 {prevSong ? (
                     <Link
-                        href={`/songs/${prevSong.id}`}
+                        href={`/music/${prevSong.id}`}
                         className="rounded-lg bg-white p-3 shadow-xs transition hover:shadow-md"
                     >
                         <span className="block text-xs text-ink/70">← 前の曲</span>
@@ -158,7 +158,7 @@ async function SongDetail({ params }: { params: Promise<{ id: string }> }) {
                 )}
                 {nextSong ? (
                     <Link
-                        href={`/songs/${nextSong.id}`}
+                        href={`/music/${nextSong.id}`}
                         className="col-start-2 rounded-lg bg-white p-3 text-right shadow-xs transition hover:shadow-md"
                     >
                         <span className="block text-xs text-ink/70">次の曲 →</span>
@@ -169,7 +169,7 @@ async function SongDetail({ params }: { params: Promise<{ id: string }> }) {
                 ) : null}
             </div>
 
-            <div className="mt-8 text-center">
+            <div className="mt-8">
                 <BackToList />
             </div>
         </>

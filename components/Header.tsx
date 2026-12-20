@@ -7,7 +7,7 @@ import AccountName from "./AccountName";
 const links = [
     { href: "/profile", label: "プロフィール" },
     { href: "/timeline", label: "まんぷくぽぽの歴史" },
-    { href: "/songs", label: "歌動画紹介" },
+    { href: "/music", label: "まんぷくぽぽのうた" },
     { href: "/wiki", label: "まんぷく百科事典" },
     { href: "/about", label: "このサイトについて" }
 ];

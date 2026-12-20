@@ -76,7 +76,7 @@ async function HistoryContent() {
                                         <p className="mt-2 flex gap-4 text-xs">
                                             {event.songs && (
                                                 <Link
-                                                    href={`/songs/${event.songs.id}`}
+                                                    href={`/music/${event.songs.id}`}
                                                     className="text-mint-ink hover:underline"
                                                 >
                                                     曲のページ

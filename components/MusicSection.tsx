@@ -31,7 +31,7 @@ async function MusicContent() {
     return (
         <div className="space-y-6">
             <div className="grid items-center gap-8 md:grid-cols-2">
-                <Link href={`/songs/${song.id}`} className="block md:order-2">
+                <Link href={`/music/${song.id}`} className="block md:order-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src={`https://i.ytimg.com/vi/${song.youtube_video_id}/maxresdefault.jpg`}
@@ -57,7 +57,7 @@ async function MusicContent() {
             </div>
 
             <p className="text-right text-sm">
-                <Link href="/songs" className="text-mint-ink hover:underline">
+                <Link href="/music" className="text-mint-ink hover:underline">
                     その他歌ってみた動画を見る <span aria-hidden="true">▶</span>
                 </Link>
             </p>
