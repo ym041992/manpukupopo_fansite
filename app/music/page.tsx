@@ -70,14 +70,44 @@ async function SongList() {
     );
 }
 
+async function StreamSongsLink() {
+    // 公開されている（確認済みの）歌の件数だけを数える
+    const { count } = await supabase
+        .from("stream_songs")
+        .select("id", { count: "exact", head: true });
+
+    return (
+        <div>
+            <p className="text-ink/70">
+                配信で歌ったカラオケ・アカペラ・鼻歌を、曲名やリリース年などの表でまとめています。
+                {count !== null && `（全${count}件）`}
+            </p>
+            <Link
+                href="/music/stream-songs"
+                className="mt-4 inline-block rounded-full bg-mint px-5 py-2 text-sm font-medium hover:opacity-80"
+            >
+                一覧を見る →
+            </Link>
+        </div>
+    );
+}
+
 export default function SongsPage() {
     return (
         <main className="mx-auto w-full max-w-3xl p-8">
             <h1 className="sr-only">まんぷくぽぽのうた</h1>
+            <section className="mt-16">
+                <SectionHeading en="Stream Songs" ja="配信で歌った歌" />
+                <Suspense fallback={<p>読み込み中…</p>}>
+                    <StreamSongsLink />
+                </Suspense>
+            </section>
             <SectionHeading en="Music" ja="まんぷくぽぽのうた" />
             <Suspense fallback={<p>読み込み中…</p>}>
                 <SongList />
             </Suspense>
+
+
         </main>
     );
 }

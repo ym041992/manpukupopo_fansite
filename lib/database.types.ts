@@ -211,6 +211,92 @@ export type Database = {
         }
         Relationships: []
       }
+      stream_songs: {
+        Row: {
+          artist: string | null
+          created_at: string
+          id: number
+          is_checked: boolean
+          kind: string | null
+          note: string | null
+          release_year: number | null
+          song_id: number | null
+          song_title: string
+          start_seconds: number | null
+          start_time: string
+          video_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          artist?: string | null
+          created_at?: string
+          id?: never
+          is_checked?: boolean
+          kind?: string | null
+          note?: string | null
+          release_year?: number | null
+          song_id?: number | null
+          song_title: string
+          start_seconds?: never
+          start_time: string
+          video_id: string
+        }
+        Update: {
+          artist?: string | null
+          created_at?: string
+          id?: never
+          is_checked?: boolean
+          kind?: string | null
+          note?: string | null
+          release_year?: number | null
+          song_id?: number | null
+          song_title?: string
+          start_seconds?: never
+          start_time?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stream_songs_song_id_fkey"
+            columns: ["song_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stream_songs_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "streams"
+            referencedColumns: ["video_id"]
+          },
+        ]
+      }
+      streams: {
+        Row: {
+          created_at: string
+          is_members_only: boolean
+          streamed_on: string | null
+          title: string
+          video_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          is_members_only?: boolean
+          streamed_on?: string | null
+          title: string
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          is_members_only?: boolean
+          streamed_on?: string | null
+          title?: string
+          video_id?: string
+        }
+        Relationships: []
+      }
       tags: {
         Row: {
           id: number
