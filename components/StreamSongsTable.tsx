@@ -145,35 +145,92 @@ export default function StreamSongsTable({ rows }: { rows: StreamSongRow[] }) {
                     </button>
                 </div>
             ) : (
-                <div className="mt-6 overflow-x-auto rounded-lg bg-white shadow-xs">
-                    <table className="w-full min-w-[56rem] text-left text-sm">
-                        <caption className="sr-only">配信で歌った歌の一覧</caption>
-                        <thead className="bg-mint">
-                            <tr>
-                                <th scope="col" className="px-3 py-2 font-medium">曲名</th>
-                                <th scope="col" className="px-3 py-2 font-medium">原曲アーティスト</th>
-                                <th scope="col" className="px-3 py-2 font-medium">リリース年</th>
-                                <th scope="col" className="px-3 py-2 font-medium">種別</th>
-                                <th scope="col" className="px-3 py-2 font-medium">配信</th>
-                                <th scope="col" className="px-3 py-2 font-medium">配信日</th>
-                                <th scope="col" className="px-3 py-2 font-medium">時刻</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-mint">
-                            {filtered.map((row) => (
-                                <tr
-                                    key={row.id}
-                                    className="transition-colors hover:bg-mint/40 focus-within:bg-mint/40"
-                                >
-                                    <th scope="row" className="px-3 py-2 font-medium">
-                                        {row.song_title}
-                                    </th>
-                                    <td className="px-3 py-2">{row.artist ?? "—"}</td>
-                                    <td className="px-3 py-2 tabular-nums">
-                                        {row.release_year ?? "—"}
-                                    </td>
-                                    <td className="px-3 py-2">{row.kind ?? "—"}</td>
-                                    <td className="px-3 py-2">
+                <>
+                    <div className="mt-6 hidden overflow-x-auto rounded-lg bg-white shadow-xs lg:block">
+                        <table className="w-full min-w-[56rem] text-left text-sm">
+                            <caption className="sr-only">配信で歌った歌の一覧</caption>
+                            <thead className="bg-mint">
+                                <tr>
+                                    <th scope="col" className="px-3 py-2 font-medium">曲名</th>
+                                    <th scope="col" className="px-3 py-2 font-medium">原曲アーティスト</th>
+                                    <th scope="col" className="px-3 py-2 font-medium">リリース年</th>
+                                    <th scope="col" className="px-3 py-2 font-medium">種別</th>
+                                    <th scope="col" className="px-3 py-2 font-medium">配信</th>
+                                    <th scope="col" className="px-3 py-2 font-medium">配信日</th>
+                                    <th scope="col" className="px-3 py-2 font-medium">時刻</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-mint">
+                                {filtered.map((row) => (
+                                    <tr
+                                        key={row.id}
+                                        className="transition-colors hover:bg-mint/40 focus-within:bg-mint/40"
+                                    >
+                                        <th scope="row" className="px-3 py-2 font-medium">
+                                            {row.song_title}
+                                        </th>
+                                        <td className="px-3 py-2">{row.artist ?? "—"}</td>
+                                        <td className="px-3 py-2 tabular-nums">
+                                            {row.release_year ?? "—"}
+                                        </td>
+                                        <td className="px-3 py-2">{row.kind ?? "—"}</td>
+                                        <td className="px-3 py-2">
+                                            {row.is_members_only && (
+                                                <>
+                                                    <span role="img" aria-label="メンバーシップ限定">
+                                                        🥟
+                                                    </span>{" "}
+                                                </>
+                                            )}
+                                            {row.stream_title}
+                                        </td>
+                                        <td className="whitespace-nowrap px-3 py-2 tabular-nums">
+                                            {row.streamed_on
+                                                ? row.streamed_on.replaceAll("-", "/")
+                                                : "—"}
+                                        </td>
+                                        <td className="whitespace-nowrap px-3 py-2 tabular-nums">
+                                            <a
+                                                href={youtubeUrl(row.video_id, row.start_seconds)}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-mint-ink hover:underline"
+                                            >
+                                                ▶ {formatTimestamp(row.start_seconds)}
+                                                <span className="sr-only">
+                                                    （YouTubeのこの時間から再生。別タブで開きます）
+                                                </span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    {/* PC幅：表（ここは①で変更した <div> から </div> まで、そのまま） */}
+
+                    {/* スマホ・タブレット幅：カード */}
+                    <ul className="mt-6 space-y-3 lg:hidden">
+                        {filtered.map((row) => {
+                            const sub = [
+                                row.artist,
+                                row.release_year ? `${row.release_year}年` : null,
+                            ]
+                                .filter(Boolean)
+                                .join(" ・ ");
+
+                            return (
+                                <li key={row.id} className="rounded-lg bg-white p-4 shadow-xs">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <p className="font-medium">{row.song_title}</p>
+                                        {row.kind && (
+                                            <span className="shrink-0 rounded-full bg-mint px-2 py-0.5 text-xs">
+                                                {row.kind}
+                                            </span>
+                                        )}
+                                    </div>
+                                    {sub && <p className="mt-1 text-sm text-ink/70">{sub}</p>}
+                                    <p className="mt-2 text-sm">
                                         {row.is_members_only && (
                                             <>
                                                 <span role="img" aria-label="メンバーシップ限定">
@@ -182,30 +239,30 @@ export default function StreamSongsTable({ rows }: { rows: StreamSongRow[] }) {
                                             </>
                                         )}
                                         {row.stream_title}
-                                    </td>
-                                    <td className="whitespace-nowrap px-3 py-2 tabular-nums">
-                                        {row.streamed_on
-                                            ? row.streamed_on.replaceAll("-", "/")
-                                            : "—"}
-                                    </td>
-                                    <td className="whitespace-nowrap px-3 py-2 tabular-nums">
+                                    </p>
+                                    <div className="mt-3 flex items-center justify-between gap-2">
+                                        <span className="text-sm tabular-nums text-ink/70">
+                                            {row.streamed_on
+                                                ? row.streamed_on.replaceAll("-", "/")
+                                                : ""}
+                                        </span>
                                         <a
                                             href={youtubeUrl(row.video_id, row.start_seconds)}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="text-mint-ink hover:underline"
+                                            className="inline-flex min-h-11 items-center rounded-full bg-mint px-4 text-sm font-medium tabular-nums hover:opacity-80"
                                         >
                                             ▶ {formatTimestamp(row.start_seconds)}
                                             <span className="sr-only">
                                                 （YouTubeのこの時間から再生。別タブで開きます）
                                             </span>
                                         </a>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </>
             )}
         </div>
     );
