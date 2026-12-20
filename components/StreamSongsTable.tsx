@@ -30,8 +30,38 @@ function normalize(text: string) {
 
 export default function StreamSongsTable({ rows }: { rows: StreamSongRow[] }) {
     const [selectedKind, setSelectedKind] = useState<string | null>(null);
+    const [selectedDecade, setSelectedDecade] = useState<number | "unknown" | null>(null);
     const [inputValue, setInputValue] = useState(""); // 入力欄に見えている文字
     const [query, setQuery] = useState(""); // 絞り込みに使う文字（変換の確定後に更新）
+
+    // 年代ごとの歌った回数（絞り込みの前の、全件で数える）
+    const decadeRows = useMemo(() => {
+        const counts = new Map<number, number>();
+        let unknown = 0;
+        for (const row of rows) {
+            if (row.release_year === null) {
+                unknown++;
+                continue;
+            }
+            const decade = Math.floor(row.release_year / 10) * 10;
+            counts.set(decade, (counts.get(decade) ?? 0) + 1);
+        }
+        const items: { key: number | "unknown"; label: string; count: number }[] = [
+            ...[...counts.entries()]
+                .sort((a, b) => a[0] - b[0])
+                .map(([decade, count]) => ({
+                    key: decade,
+                    label: `${decade}年代`,
+                    count,
+                })),
+        ];
+        if (unknown > 0) {
+            items.push({ key: "unknown", label: "不明", count: unknown });
+        }
+        return items;
+    }, [rows]);
+
+    const maxDecadeCount = Math.max(1, ...decadeRows.map((item) => item.count));
 
     // 検索用の文字列を、最初に1回だけ作っておく
     const searchable = useMemo(
@@ -56,15 +86,28 @@ export default function StreamSongsTable({ rows }: { rows: StreamSongRow[] }) {
         return searchable
             .filter(({ row, text }) => {
                 if (selectedKind && row.kind !== selectedKind) return false;
+                if (selectedDecade === "unknown") {
+                    if (row.release_year !== null) return false;
+                } else if (selectedDecade !== null) {
+                    if (
+                        row.release_year === null ||
+                        row.release_year < selectedDecade ||
+                        row.release_year > selectedDecade + 9
+                    ) {
+                        return false;
+                    }
+                }
                 return words.every((word) => text.includes(word));
             })
             .map(({ row }) => row);
-    }, [searchable, selectedKind, query]);
+    }, [searchable, selectedKind, selectedDecade, query]);
 
-    const isFiltering = selectedKind !== null || query.trim() !== "";
+    const isFiltering =
+        selectedKind !== null || selectedDecade !== null || query.trim() !== "";
 
     function resetFilters() {
         setSelectedKind(null);
+        setSelectedDecade(null);
         setInputValue("");
         setQuery("");
     }
@@ -118,6 +161,48 @@ export default function StreamSongsTable({ rows }: { rows: StreamSongRow[] }) {
                         </button>
                     ))}
                 </div>
+
+                {decadeRows.length > 0 && (
+                    <div>
+                        <p id="decade-heading" className="mb-2 text-sm font-medium">
+                            リリース年代別の歌った回数（押すと絞り込めます）
+                        </p>
+                        <ul className="space-y-1" aria-labelledby="decade-heading">
+                            {decadeRows.map((item) => {
+                                const on = selectedDecade === item.key;
+                                const percent = Math.round((item.count / rows.length) * 100);
+                                return (
+                                    <li key={item.key}>
+                                        <button
+                                            type="button"
+                                            aria-pressed={on}
+                                            onClick={() => setSelectedDecade(on ? null : item.key)}
+                                            className="flex w-full items-center gap-3 rounded px-1 py-0.5 text-left text-sm hover:bg-mint/40"
+                                        >
+                                            <span className="w-20 shrink-0 tabular-nums">
+                                                {item.label}
+                                            </span>
+                                            <span
+                                                className="h-4 flex-1 rounded-full bg-mint/40"
+                                                aria-hidden="true"
+                                            >
+                                                <span
+                                                    className={`block h-full rounded-full ${on ? "bg-mint-ink" : "bg-mint-deep"}`}
+                                                    style={{
+                                                        width: `${Math.max(3, (item.count / maxDecadeCount) * 100)}%`,
+                                                    }}
+                                                />
+                                            </span>
+                                            <span className="w-28 shrink-0 text-right tabular-nums text-ink/70">
+                                                {item.count}回（{percent}%）
+                                            </span>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                )}
 
                 <p className="text-sm text-ink/70" aria-live="polite">
                     {isFiltering

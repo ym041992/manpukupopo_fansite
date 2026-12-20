@@ -3,6 +3,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import SectionHeading from "@/components/SectionHeading";
 import { thumbnailUrl, thumbnailExists } from "@/lib/youtube-thumbnail";
+import { getStreamSongRows } from "@/lib/stream-songs";
 
 async function SongList() {
     const { data: songs, error } = await supabase
@@ -71,16 +72,13 @@ async function SongList() {
 }
 
 async function StreamSongsLink() {
-    // 公開されている（確認済みの）歌の件数だけを数える
-    const { count } = await supabase
-        .from("stream_songs")
-        .select("id", { count: "exact", head: true });
+    const { rows } = await getStreamSongRows();
 
     return (
         <div>
             <p className="text-ink/70">
                 配信で歌ったカラオケ・アカペラ・鼻歌を、曲名やリリース年などの表でまとめています。
-                {count !== null && `（全${count}件）`}
+                {rows.length > 0 && `（全${rows.length}件）`}
             </p>
             <Link
                 href="/music/stream-songs"
@@ -96,7 +94,7 @@ export default function SongsPage() {
     return (
         <main className="mx-auto w-full max-w-3xl p-8">
             <h1 className="sr-only">まんぷくぽぽのうた</h1>
-            <section className="mt-16">
+            <section>
                 <SectionHeading en="Stream Songs" ja="配信で歌った歌" />
                 <Suspense fallback={<p>読み込み中…</p>}>
                     <StreamSongsLink />

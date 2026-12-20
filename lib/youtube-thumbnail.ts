@@ -5,7 +5,7 @@ export function thumbnailUrl(videoId: string) {
 
 // 動画が「削除（404）」「非公開（401/403）」と確定したときだけ false を返す。
 // 通信エラーなど、はっきりしないときは true（表示する）にする。
-const UNAVAILABLE_STATUSES = [401, 403, 404];
+const UNAVAILABLE_STATUSES = [400, 401, 403, 404];
 
 export async function thumbnailExists(videoId: string): Promise<boolean> {
     try {
