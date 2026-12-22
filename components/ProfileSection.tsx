@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import SectionHeading from "./SectionHeading";
+import { cacheLife, cacheTag } from "next/cache";
 
 // トップページに出す項目の数
 const TOP_FACTS = 5;
@@ -17,6 +18,10 @@ type ProfileFact = {
 };
 
 async function ProfileContent() {
+    "use cache";
+    cacheLife("minutes");
+    cacheTag("profile");
+
     const { data: profile, error } = await supabase
         .from("artist_profile")
         .select("name, tagline, profile_facts(label, value, sort_order, form_id)")

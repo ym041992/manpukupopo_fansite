@@ -2,8 +2,13 @@ import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import SectionHeading from "@/components/SectionHeading";
 import ProfileSwitcher from "@/components/ProfileSwitcher";
+import { cacheLife, cacheTag } from "next/cache";
 
 async function Profile() {
+    "use cache";
+    cacheLife("minutes");
+    cacheTag("profile");
+
     const { data: profile, error } = await supabase
         .from("artist_profile")
         .select(

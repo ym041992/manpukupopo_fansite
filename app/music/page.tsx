@@ -4,8 +4,13 @@ import { supabase } from "@/lib/supabase";
 import SectionHeading from "@/components/SectionHeading";
 import { thumbnailUrl, thumbnailExists } from "@/lib/youtube-thumbnail";
 import { getStreamSongRows } from "@/lib/stream-songs";
+import { cacheLife, cacheTag } from "next/cache";
 
 async function SongList() {
+    "use cache";
+    cacheLife("minutes");
+    cacheTag("songs");
+
     const { data: songs, error } = await supabase
         .from("songs")
         .select("id, title, youtube_video_id, tags(name)")

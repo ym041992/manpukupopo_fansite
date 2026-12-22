@@ -1,8 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { cacheLife, cacheTag } from "next/cache";
 
 async function WikiList() {
+    "use cache";
+    cacheLife("minutes");
+    cacheTag("wiki");
+
     const { data: pages, error } = await supabase
         .from("wiki_pages")
         .select("slug, title, category_id")

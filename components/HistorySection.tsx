@@ -5,8 +5,14 @@ import SectionHeading from "./SectionHeading";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircle } from "@fortawesome/free-solid-svg-icons";
 import { TYPE_ICONS } from "@/lib/timeline-type-icons";
+import { cacheLife, cacheTag } from "next/cache";
 
 async function HistoryContent() {
+    "use cache";
+    cacheLife("minutes");
+    cacheTag("timeline");
+    cacheTag("songs");
+
     const { data: events, error } = await supabase
         .from("timeline_events")
         .select(

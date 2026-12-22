@@ -2,11 +2,16 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import SectionHeading from "./SectionHeading";
+import { cacheLife, cacheTag } from "next/cache";
 
 // おすすめするオリジナル曲の ID（いまは「おすそわけ」）
 const FEATURED_SONG_ID = 9;
 
 async function MusicContent() {
+    "use cache";
+    cacheLife("minutes");
+    cacheTag("songs");
+
     const { data: song, error } = await supabase
         .from("songs")
         .select("id, title, youtube_video_id, published_at, original_artist, description")

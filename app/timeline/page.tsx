@@ -2,8 +2,13 @@ import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import SectionHeading from "@/components/SectionHeading";
 import TimelineView from "@/components/TimelineView";
+import { cacheLife, cacheTag } from "next/cache";
 
 async function Timeline() {
+    "use cache";
+    cacheLife("minutes");
+    cacheTag("timeline");
+
     const [eventsResult, typesResult] = await Promise.all([
         supabase
             .from("timeline_events")

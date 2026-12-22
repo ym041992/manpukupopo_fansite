@@ -2,8 +2,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import WikiSearchForm from "@/components/WikiSearchForm";
+import { cacheLife, cacheTag } from "next/cache";
 
 async function WikiDashboard() {
+    "use cache";
+    cacheLife("minutes");
+    cacheTag("wiki");
+
     // 公開されている項目を、まとめて1回で取得する
     const { data: pages, error } = await supabase
         .from("wiki_pages")
