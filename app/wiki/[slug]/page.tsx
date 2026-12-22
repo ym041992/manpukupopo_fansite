@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cacheLife, cacheTag } from "next/cache";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faYoutube } from "@fortawesome/free-brands-svg-icons";
 import { supabase } from "@/lib/supabase";
@@ -15,9 +16,12 @@ type Props = {
     searchParams: Promise<{ proposed?: string }>;
 };
 
-async function WikiArticle({ params, searchParams }: Props) {
-    const { slug } = await params;
-    const { proposed } = await searchParams;
+// 項目の本文と関連項目を取得する（結果をキャッシュする）
+// 管理画面で保存・承認・削除したときは、updateTag("wiki") ですぐ更新される
+async function getWikiArticle(slug: string) {
+    "use cache";
+    cacheLife("hours");
+    cacheTag("wiki");
 
     const { data: page, error } = await supabase
         .from("wiki_pages")
@@ -29,14 +33,11 @@ async function WikiArticle({ params, searchParams }: Props) {
         .maybeSingle();
 
     if (error) {
-        return <p>エラー: {error.message}</p>;
+        throw new Error(error.message);
     }
-
     if (!page) {
-        notFound();
+        return null;
     }
-
-    const revision = page.current_revision;
 
     // 関連項目（選んだ順。削除済み・本文のない項目は除く）
     const { data: relatedRows } = await supabase
@@ -53,6 +54,32 @@ async function WikiArticle({ params, searchParams }: Props) {
             (p): p is NonNullable<typeof p> =>
                 p !== null && p.deleted_at === null && p.current_revision_id !== null
         );
+
+    return { page, relatedPages };
+}
+
+async function WikiArticle({ params, searchParams }: Props) {
+    const { slug } = await params;
+    const { proposed } = await searchParams;
+
+    // 形式に合わないslugは、問い合わせずに「見つからない」にする
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 60) {
+        notFound();
+    }
+
+    let article: Awaited<ReturnType<typeof getWikiArticle>>;
+    try {
+        article = await getWikiArticle(slug);
+    } catch (e) {
+        return <p>エラー: {e instanceof Error ? e.message : "取得に失敗しました"}</p>;
+    }
+
+    if (!article) {
+        notFound();
+    }
+
+    const { page, relatedPages } = article;
+    const revision = page.current_revision;
 
     return (
         <>

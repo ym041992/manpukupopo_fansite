@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faYoutube } from "@fortawesome/free-brands-svg-icons";
 import { supabase } from "@/lib/supabase";
 import { thumbnailExists } from "@/lib/youtube-thumbnail";
+import { cacheLife, cacheTag } from "next/cache";
 
 function BackToList() {
     return (
@@ -17,6 +18,52 @@ function BackToList() {
     );
 }
 
+// 公開されている曲の一覧（前後の曲を決めるのに使う。削除・非公開は除く）
+async function getVisibleSongs() {
+    "use cache";
+    cacheLife("minutes");
+    cacheTag("songs");
+
+    const { data, error } = await supabase
+        .from("songs")
+        .select("id, title, youtube_video_id")
+        .order("id");
+
+    if (error) {
+        throw new Error(error.message);
+    }
+
+    const checked = await Promise.all(
+        (data ?? []).map(async (s) => ({
+            song: s,
+            visible: s.youtube_video_id
+                ? await thumbnailExists(s.youtube_video_id)
+                : true,
+        }))
+    );
+    return checked.filter((c) => c.visible).map((c) => c.song);
+}
+
+// 1曲分の情報
+async function getSong(songId: number) {
+    "use cache";
+    cacheLife("minutes");
+    cacheTag("songs");
+
+    const { data, error } = await supabase
+        .from("songs")
+        .select(
+            "id, title, youtube_video_id, published_at, original_title, original_artist, description, tags(name)"
+        )
+        .eq("id", songId)
+        .maybeSingle();
+
+    if (error) {
+        throw new Error(error.message);
+    }
+    return data;
+}
+
 async function SongDetail({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
 
@@ -25,31 +72,14 @@ async function SongDetail({ params }: { params: Promise<{ id: string }> }) {
         notFound();
     }
 
-    const [{ data: song, error }, { data: allSongs }] = await Promise.all([
-        supabase
-            .from("songs")
-            .select(
-                "id, title, youtube_video_id, published_at, original_title, original_artist, description, tags(name)"
-            )
-            .eq("id", songId)
-            .maybeSingle(),
-        supabase.from("songs").select("id, title, youtube_video_id").order("id"),
-    ]);
+    const [song, visibleSongs] =
+        (await Promise.all([getSong(songId), getVisibleSongs()]).catch(
+            () => null
+        )) ?? [null, []];
 
-    if (error || !song) {
+    if (!song) {
         notFound();
     }
-
-    // 公開されている曲だけを集める（削除・非公開は除く）
-    const checked = await Promise.all(
-        (allSongs ?? []).map(async (s) => ({
-            song: s,
-            visible: s.youtube_video_id
-                ? await thumbnailExists(s.youtube_video_id)
-                : true,
-        }))
-    );
-    const visibleSongs = checked.filter((c) => c.visible).map((c) => c.song);
 
     const isPublic = visibleSongs.some((s) => s.id === song.id);
     const prevSong = [...visibleSongs].reverse().find((s) => s.id < song.id) ?? null;

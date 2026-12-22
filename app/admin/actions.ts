@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { extractVideoId, extractStartSeconds, parseTimestamp } from "@/lib/youtube";
+import { updateTag } from "next/cache";
 
 // 管理者であることを確認する（違えばトップへ）
 async function requireAdmin() {
@@ -131,6 +132,7 @@ export async function reviewRevision(formData: FormData) {
             console.error(pageError.message);
         }
     }
+    updateTag("wiki");
 
     redirect("/admin/revisions");
 }
@@ -162,6 +164,8 @@ export async function restoreRevision(formData: FormData) {
     if (error) {
         console.error(error.message);
     }
+
+    updateTag("wiki");
 
     redirect(`/wiki/${revision.wiki_pages?.slug}/history`);
 }
@@ -281,6 +285,7 @@ export async function createPage(formData: FormData) {
 
     // 5. 関連項目を保存する（失敗しても項目は作成済みなので、修正画面で知らせる）
     const relatedOk = await saveRelated(supabase, page.id, parseRelatedIds(formData));
+    updateTag("wiki");
     if (!relatedOk) {
         redirect(`/admin/pages/${encodeURIComponent(slug)}/edit?error=related`);
     }
@@ -418,6 +423,7 @@ export async function updatePage(formData: FormData) {
 
     // 3. 関連項目を保存する
     const relatedOk = await saveRelated(supabase, page.id, parseRelatedIds(formData));
+    updateTag("wiki");
     if (!relatedOk) {
         redirect(`${editPath}?error=related`);
     }
@@ -442,6 +448,7 @@ export async function softDeletePage(formData: FormData) {
         redirect("/admin/pages?error=1");
     }
 
+    updateTag("wiki");
     redirect("/admin/pages?deleted=1");
 }
 
@@ -463,5 +470,6 @@ export async function restorePage(formData: FormData) {
         redirect("/admin/pages?error=1");
     }
 
+    updateTag("wiki");
     redirect("/admin/pages?restored=1");
 }
