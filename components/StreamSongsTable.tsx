@@ -304,7 +304,7 @@ export default function StreamSongsTable({ rows }: { rows: StreamSongRow[] }) {
                                         <td className="px-3 py-2 tabular-nums">
                                             {row.release_year ?? "—"}
                                         </td>
-                                        <td className="px-3 py-2">{row.kind ?? "—"}</td>
+                                        <td className="px-3 py-2 whitespace-nowrap">{row.kind ?? "—"}</td>
                                         <td className="px-3 py-2 text-right tabular-nums">
                                             {formatScore(row.score)}
                                         </td>

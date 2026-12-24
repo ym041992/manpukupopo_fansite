@@ -110,6 +110,7 @@ export default function AboutPage() {
                         </p>
                     </div>
                 </section>
+
             </div>
 
             <p className="mt-12 text-center text-sm">
