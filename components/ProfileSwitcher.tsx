@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import PlaceholderLabel from "@/components/PlaceholderLabel";
 
 type Form = {
     id: number;
@@ -107,6 +108,7 @@ export default function ProfileSwitcher({
                                         準備中
                                     </div>
                                 )}
+                                <PlaceholderLabel />
                             </div>
                         );
                     })}

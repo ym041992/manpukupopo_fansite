@@ -15,8 +15,9 @@ const LITLINK_URL = "https://lit.link/manpukupopo";
 const sitemap = [
     { href: "/profile", label: "プロフィール" },
     { href: "/timeline", label: "まんぷくぽぽの歴史" },
-    { href: "/songs", label: "歌動画紹介" },
+    { href: "/music", label: "まんぷくぽぽのうた" },
     { href: "/wiki", label: "まんぷく百科事典" },
+    { href: "/about", label: "このサイトについて" },
 ];
 const officialLinks: { label: string; url: string; icon: IconDefinition }[] = [
     { label: "YouTube", url: YOUTUBE_URL, icon: faYoutube },

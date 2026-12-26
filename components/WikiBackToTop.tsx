@@ -13,7 +13,7 @@ export default function WikiBackToTop() {
 
     return (
         <div className="mx-auto w-full max-w-3xl px-8 pb-12">
-            <Link href="/" className="text-sm text-mint-ink hover:underline">
+            <Link href="/wiki" className="text-sm text-mint-ink hover:underline">
                 ← まんぷく百科事典に戻る
             </Link>
         </div>

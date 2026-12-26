@@ -4,6 +4,7 @@ import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import SectionHeading from "./SectionHeading";
 import { cacheLife, cacheTag } from "next/cache";
+import PlaceholderLabel from "@/components/PlaceholderLabel";
 
 // トップページに出す項目の数
 const TOP_FACTS = 5;
@@ -55,6 +56,7 @@ async function ProfileContent() {
                     sizes="(min-width: 768px) 50vw, 100vw"
                     className="object-contain"
                 />
+                <PlaceholderLabel />
             </div>
 
             <div>
